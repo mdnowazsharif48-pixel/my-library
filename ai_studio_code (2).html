@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Ameen Excellent Academy Gokarna - Library System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="fixed inset-0 bg-emerald-950 flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-100">
+            <div class="text-center mb-6">
+                <!-- Custom Logo Integration -->
+                <div class="w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+                    <img id="login-logo" src="logo.png" alt="Al-Ameen Mission Logo" class="object-contain w-full h-full rounded-full" onerror="handleLogoError(this)">
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">Al-Ameen Excellent Academy</h2>
+                <p class="text-xs text-emerald-700 font-semibold uppercase tracking-wider mt-1">Library Management Portal</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Username / Mobile</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-user text-sm"></i>
+                        </span>
+                        <input type="text" id="login-username" required class="w-full border border-slate-300 pl-10 pr-3 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Enter 9382941731">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input type="password" id="login-password" required class="w-full border border-slate-300 pl-10 pr-3 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Enter 9382941731">
+                    </div>
+                </div>
+                <div id="login-error" class="hidden text-sm text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Invalid Username or Password.
+                </div>
+                <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition text-sm shadow">
+                    Log In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN (Hidden by default) -->
+    <div id="main-app" class="hidden flex flex-col md:flex-row min-h-screen">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 bg-emerald-950 text-white flex flex-col justify-between shadow-lg">
+            <div class="p-6">
+                <div class="flex items-center space-x-3 mb-8 pb-4 border-b border-emerald-900">
+                    <img id="sidebar-logo" src="logo.png" alt="Logo" class="w-12 h-12 rounded-full object-contain" onerror="handleLogoError(this)">
+                    <div>
+                        <h1 class="text-xs font-bold tracking-tight text-yellow-400">AL-AMEEN EXCELLENT</h1>
+                        <p class="text-[10px] text-emerald-200">Gokarna Academy</p>
+                    </div>
+                </div>
+
+                <nav class="space-y-1.5">
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg bg-emerald-800 text-white text-sm font-medium transition shadow-sm">
+                        <i class="fa-solid fa-chart-line w-5 text-emerald-300"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('books')" id="btn-books" class="tab-btn w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-900 text-sm font-medium transition">
+                        <i class="fa-solid fa-book w-5 text-emerald-400"></i>
+                        <span>Books Directory</span>
+                    </button>
+                    <button onclick="switchTab('issue')" id="btn-issue" class="tab-btn w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-900 text-sm font-medium transition">
+                        <i class="fa-solid fa-hand-holding-hand w-5 text-emerald-400"></i>
+                        <span>Issue a Book</span>
+                    </button>
+                    <button onclick="switchTab('issued-list')" id="btn-issued-list" class="tab-btn w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-900 text-sm font-medium transition">
+                        <i class="fa-solid fa-list-check w-5 text-emerald-400"></i>
+                        <span>Issued Logs</span>
+                    </button>
+                    <button onclick="switchTab('students')" id="btn-students" class="tab-btn w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-900 text-sm font-medium transition">
+                        <i class="fa-solid fa-graduation-cap w-5 text-emerald-400"></i>
+                        <span>Students Roster</span>
+                    </button>
+                    <button onclick="switchTab('teachers')" id="btn-teachers" class="tab-btn w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-900 text-sm font-medium transition">
+                        <i class="fa-solid fa-user-tie w-5 text-emerald-400"></i>
+                        <span>Teachers & Staff</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Profile & Logout Panel -->
+            <div class="p-6 border-t border-emerald-900 bg-emerald-950/80">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-9 h-9 rounded-full bg-yellow-500 flex items-center justify-center font-bold text-emerald-950 text-sm">
+                        AM
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-100">MD ABDUL MALEK</p>
+                        <p class="text-[10px] text-emerald-300">Office Incharge</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full bg-emerald-900/60 hover:bg-red-900/40 text-emerald-100 hover:text-red-200 py-1.5 rounded text-xs font-medium transition border border-emerald-800 hover:border-red-900/60 flex items-center justify-center space-x-1">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="flex-1 flex flex-col">
+            <!-- Header -->
+            <header class="bg-white border-b border-slate-200 py-4 px-8 flex justify-between items-center shadow-sm">
+                <h2 id="page-title" class="text-lg font-bold text-slate-800">Dashboard Overview</h2>
+                <div class="text-xs text-slate-500 font-medium">
+                    <i class="fa-regular fa-calendar-days mr-1 text-emerald-600"></i> <span id="current-date"></span>
+                </div>
+            </header>
+
+            <!-- Container for Dynamic Tab Content -->
+            <div class="p-8 flex-1 overflow-y-auto">
+                
+                <!-- Dashboard Tab -->
+                <section id="tab-dashboard" class="tab-content space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Books</p>
+                                <h3 id="stat-total-books" class="text-3xl font-bold text-emerald-700 mt-1">0</h3>
+                            </div>
+                            <div class="bg-emerald-50 text-emerald-700 p-3.5 rounded-lg">
+                                <i class="fa-solid fa-book text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Currently Issued</p>
+                                <h3 id="stat-issued-books" class="text-3xl font-bold text-amber-600 mt-1">0</h3>
+                            </div>
+                            <div class="bg-amber-50 text-amber-600 p-3.5 rounded-lg">
+                                <i class="fa-solid fa-bookmark text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Registered Students</p>
+                                <h3 id="stat-total-students" class="text-3xl font-bold text-indigo-600 mt-1">0</h3>
+                            </div>
+                            <div class="bg-indigo-50 text-indigo-600 p-3.5 rounded-lg">
+                                <i class="fa-solid fa-users text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Teachers & Staff</p>
+                                <h3 id="stat-total-staff" class="text-3xl font-bold text-teal-600 mt-1">0</h3>
+                            </div>
+                            <div class="bg-teal-50 text-teal-600 p-3.5 rounded-lg">
+                                <i class="fa-solid fa-user-tie text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- School Meta Card with Logo -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col md:flex-row items-center gap-6">
+                        <img src="logo.png" alt="Logo" class="w-20 h-20 rounded-full object-contain" onerror="handleLogoError(this)">
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Al-Ameen Excellent Academy, Gokarna Branch</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Session: 2026 | Affiliation: Al-Ameen Mission Trust</p>
+                            <p class="text-sm text-slate-500 leading-relaxed mt-2">
+                                Welcome, <strong>MD ABDUL MALEK</strong> (Office Incharge). This database system holds complete operational profiles of 254 active class-wise students, library stock counts, and staff rosters.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Class Wise Enrollment Breakdown Statistics -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-800 mb-4 uppercase tracking-wider text-emerald-800">Enrollment Stats (Class Wise)</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-4" id="class-stats-grid">
+                            <!-- Populated Dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Books Tab -->
+                <section id="tab-books" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col lg:flex-row gap-6">
+                        <!-- Add/Edit Book Form -->
+                        <div class="w-full lg:w-1/3 bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-fit">
+                            <h3 id="book-form-title" class="text-md font-bold mb-4 border-b pb-2 text-slate-800">Catalog New Book</h3>
+                            <form id="add-book-form" class="space-y-4">
+                                <input type="hidden" id="edit-book-id">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Book Title *</label>
+                                    <input type="text" id="book-title" required class="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Author / Publisher *</label>
+                                    <input type="text" id="book-author" required class="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Unique ID / ISBN</label>
+                                    <input type="text" id="book-isbn" class="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Total Copies *</label>
+                                    <input type="number" id="book-qty" min="1" value="1" required class="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="submit" id="btn-save-book" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded font-semibold text-sm transition">
+                                        Save Book
+                                    </button>
+                                    <button type="button" id="btn-cancel-edit" onclick="resetBookForm()" class="hidden flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 rounded font-semibold text-sm transition">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Books Table -->
+                        <div class="w-full lg:w-2/3 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-3">
+                                <h3 class="text-md font-bold text-slate-800">Books Inventory</h3>
+                                <input type="text" id="search-book" onkeyup="searchBooks()" placeholder="Search title or author..." class="border border-slate-300 px-3 py-1.5 rounded text-xs w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse" id="books-table">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-slate-100">
+                                            <th class="p-3">ID</th>
+                                            <th class="p-3">Title</th>
+                                            <th class="p-3">Author</th>
+                                            <th class="p-3">Stock (Available/Total)</th>
+                                            <th class="p-3 text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-xs divide-y divide-slate-100">
+                                        <!-- Loaded Dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Issue Book Tab -->
+                <section id="tab-issue" class="tab-content hidden space-y-6">
+                    <div class="max-w-xl mx-auto bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-md font-bold mb-4 border-b pb-2 text-slate-800">Issue Book to Student</h3>
+                        <form id="issue-book-form" class="space-y-4">
+                            <!-- Student Select with search bar filter -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Search & Select Student *</label>
+                                <input type="text" id="student-search-input" onkeyup="filterStudentOptions()" placeholder="Type Registration No or Name to filter options..." class="w-full border border-slate-300 px-3 py-2 rounded-t focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm">
+                                <select id="issue-student" required class="w-full border-x border-b border-slate-300 px-3 py-2 rounded-b focus:outline-none text-sm h-32" size="5">
+                                    <!-- Populated dynamically with 254 entries -->
+                                </select>
+                            </div>
+                            <!-- Book Select -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Select Available Book *</label>
+                                <select id="issue-book" required class="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                    <option value="">-- Choose Book --</option>
+                                    <!-- Populated from active stock -->
+                                </select>
+                            </div>
+                            <!-- Date Inputs -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Issue Date</label>
+                                    <input type="date" id="issue-date" required class="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Return Due Date</label>
+                                    <input type="date" id="return-date" required class="w-full border border-slate-300 px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-lg font-semibold text-sm transition shadow-sm">
+                                Process Issue
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Issued Logs Tab -->
+                <section id="tab-issued-list" class="tab-content hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b pb-3">
+                            <h3 class="text-md font-bold text-slate-800">Checked Out Records</h3>
+                            <input type="text" id="search-issued" onkeyup="searchIssued()" placeholder="Search logs..." class="border border-slate-300 px-3 py-1.5 rounded text-xs w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse" id="issued-table">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-slate-100">
+                                        <th class="p-3">Record ID</th>
+                                        <th class="p-3">Student details</th>
+                                        <th class="p-3">Book Checked Out</th>
+                                        <th class="p-3">Dates (Issued -> Due)</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-xs divide-y divide-slate-100">
+                                    <!-- Loaded Dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Students Tab with Class-wise categorization -->
+                <section id="tab-students" class="tab-content hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 border-b pb-4">
+                            <div>
+                                <h3 class="text-md font-bold text-slate-800">Class-Wise Student Registry</h3>
+                                <p class="text-xs text-slate-400">Total Enrollment: 254 Active records</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="text-xs font-semibold text-slate-500">Filter Class:</label>
+                                <select id="filter-student-class" onchange="renderStudents()" class="border border-slate-300 rounded text-xs px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                                    <option value="ALL">All Classes</option>
+                                    <option value="V">Class V</option>
+                                    <option value="VI">Class VI</option>
+                                    <option value="VII">Class VII</option>
+                                    <option value="VIII">Class VIII</option>
+                                    <option value="IX">Class IX</option>
+                                    <option value="X">Class X</option>
+                                </select>
+                                <input type="text" id="search-students" onkeyup="searchStudents()" placeholder="Search name/reg no..." class="border border-slate-300 px-3 py-1.5 rounded text-xs w-48 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse" id="students-table">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-slate-100">
+                                        <th class="p-3">Reg No</th>
+                                        <th class="p-3">Student Name</th>
+                                        <th class="p-3">Class</th>
+                                        <th class="p-3">Guardian Name</th>
+                                        <th class="p-3">Mobile Contact</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-xs divide-y divide-slate-100">
+                                    <!-- Loaded Dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Teachers & Staff Tab -->
+                <section id="tab-teachers" class="tab-content hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4">
+                            <div>
+                                <h3 class="text-md font-bold text-slate-800">Teachers & Administrative Staff</h3>
+                                <p class="text-xs text-slate-400">Total: 23 Active Members</p>
+                            </div>
+                            <input type="text" id="search-teachers" onkeyup="searchTeachers()" placeholder="Search staff profile..." class="border border-slate-300 px-3 py-1.5 rounded text-xs w-48 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse" id="teachers-table">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-slate-100">
+                                        <th class="p-3">SL No</th>
+                                        <th class="p-3">Employee Name</th>
+                                        <th class="p-3">Designation / Role</th>
+                                        <th class="p-3">Joining Date</th>
+                                        <th class="p-3">Identity details</th>
+                                        <th class="p-3">Mobile Contact</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-xs divide-y divide-slate-100">
+                                    <!-- Loaded Dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Javascript Logical Controller -->
+    <script>
+        // Core Student Database (All 254 records parsed from CSV)
+        const schoolStudents = [
+            { sl: 1, name: "RAJIN RANA", regNo: "55375", class: "VIII", guardian: "MONIRUL ISLAM", mobile: "9733131435" },
+            { sl: 2, name: "Taofique Ahammad", regNo: "69659", class: "VII", guardian: "N/A", mobile: "N/A" },
+            { sl: 3, name: "NASIM RAHAMAN", regNo: "56160", class: "VIII", guardian: "AZIJUR RAHAMAN", mobile: "9593263692" },
+            { sl: 4, name: "SABBIR HOSSAIN", regNo: "61790", class: "X", guardian: "ABDUR RAJJAK", mobile: "6297880412" },
+            { sl: 5, name: "TAHAMID ALAM", regNo: "61962", class: "X", guardian: "MEHEBOOB ALAM", mobile: "8001214067" },
+            { sl: 6, name: "MEHEDI HASAN", regNo: "69524", class: "X", guardian: "N/A", mobile: "7384901684" },
+            { sl: 7, name: "ABU NASER ALI", regNo: "69496", class: "X", guardian: "MD NOWSAD ALI", mobile: "7501376910" },
+            { sl: 8, name: "SAHIDUL ISLAM", regNo: "69474", class: "X", guardian: "HOBI SK", mobile: "9547418839" },
+            { sl: 9, name: "MOTIN HOQUE", regNo: "69377", class: "X", guardian: "MAINUL HOQUE", mobile: "9735375135" },
+            { sl: 10, name: "OBAYDUR RAHAMAN", regNo: "69298", class: "X", guardian: "SURUJ SK", mobile: "9339634350" },
+            { sl: 11, name: "ZISAN BISWAS", regNo: "69282", class: "X", guardian: "ABDUL MANNAN", mobile: "9733143149" },
+            { sl: 12, name: "AMAN SK", regNo: "69281", class: "X", guardian: "MD ALOMGIR", mobile: "7479097193" },
+            { sl: 13, name: "MONIRUL ISLAM", regNo: "69214", class: "X", guardian: "SABIUR RAMAHAM", mobile: "9775635162" },
+            { sl: 14, name: "KHANDOKAR RIJUYANUR ISLAM", regNo: "69198", class: "X", guardian: "KHANDOKAR MAJAHARUL ANOWER", mobile: "9734985391" },
+            { sl: 15, name: "ASIM ALI", regNo: "69151", class: "X", guardian: "AFSARUL ISLAM", mobile: "9735054090" },
+            { sl: 16, name: "AL SAKIL AHAMMED", regNo: "69149", class: "X", guardian: "IDRIS ALI", mobile: "6297116995" },
+            { sl: 17, name: "JISAN REZA", regNo: "69147", class: "X", guardian: "MANJIL HOSSAIN", mobile: "6296409178" },
+            { sl: 18, name: "ABDUS SALAM", regNo: "69096", class: "X", guardian: "NUR MOHAMMED", mobile: "8389934189" },
+            { sl: 19, name: "TOWFIK HASAN", regNo: "69068", class: "X", guardian: "LATE-SAJEDUR RAHAMAN", mobile: "7407881324" },
+            { sl: 20, name: "MAHAMMAD ASIF", regNo: "69046", class: "X", guardian: "MD SETABUL SK", mobile: "8101049668" },
+            { sl: 21, name: "TOWHID BANI", regNo: "68981", class: "X", guardian: "ESMAIL HOQUE", mobile: "9732964912" },
+            { sl: 22, name: "MASIHUZZAMAN", regNo: "66919", class: "X", guardian: "HASANUZZAMAN", mobile: "8250816383" },
+            { sl: 23, name: "MEHEBUB HASAN", regNo: "66703", class: "X", guardian: "FAYJUL RAHAMAN", mobile: "9734978142" },
+            { sl: 24, name: "LIMON REJA", regNo: "66680", class: "X", guardian: "SALEM RAJJAK", mobile: "8348553314" },
+            { sl: 25, name: "MOBASSAR HOSSAIN", regNo: "66422", class: "X", guardian: "SELIM SEKH", mobile: "8768963623" },
+            { sl: 26, name: "SIMRAN SARFARAJ", regNo: "66282", class: "X", guardian: "SAFIQUL ISLAM", mobile: "7407772686" },
+            { sl: 27, name: "SHAHESTA ALAM", regNo: "65995", class: "X", guardian: "NAJMUL HAQ", mobile: "9735561710" },
+            { sl: 28, name: "ABDUL HALIM", regNo: "65988", class: "X", guardian: "ASRAFUL HOQUE", mobile: "8287009175" },
+            { sl: 29, name: "MD PARVEJ HASAN", regNo: "62992", class: "X", guardian: "MD NAJIMUDDIN", mobile: "9064792136" },
+            { sl: 30, name: "SAHID ALAM", regNo: "62614", class: "X", guardian: "TAJAMUL HOQUE", mobile: "8967165418" },
+            { sl: 31, name: "JISHAN REJA", regNo: "62103", class: "X", guardian: "JAHIRUDDIN AHAMED", mobile: "8906376104" },
+            { sl: 32, name: "ARIF ANUAR", regNo: "61985", class: "X", guardian: "MUSTAQ ALAM", mobile: "8001266947" },
+            { sl: 33, name: "TOUHID ALAM", regNo: "56777", class: "X", guardian: "ARSED ALAM", mobile: "9474404032" },
+            { sl: 34, name: "AR RAKIB", regNo: "61873", class: "X", guardian: "ABDUL MANNAN", mobile: "9734541039" },
+            { sl: 35, name: "EMRAN", regNo: "61861", class: "X", guardian: "MD AJIJUR RAHMAN", mobile: "8327027915" },
+            { sl: 36, name: "TANBIR ALAM", regNo: "61791", class: "X", guardian: "GOLAM RABBANI", mobile: "7076889811" },
+            { sl: 37, name: "RAJESH KARIM", regNo: "61765", class: "X", guardian: "MD REJAUDDIN", mobile: "8972629102" },
+            { sl: 38, name: "RIAJ BARI", regNo: "61729", class: "X", guardian: "RAJJAK HOSSAIN", mobile: "9593661596" },
+            { sl: 39, name: "MIJANUR RAHMAN", regNo: "61702", class: "X", guardian: "JULLUR RAHMAN", mobile: "9382168998" },
+            { sl: 40, name: "MD NAFIS AKTAR", regNo: "61680", class: "X", guardian: "LATE ABDUS SALAM", mobile: "8293245210" },
+            { sl: 41, name: "MEKAIL AMBIA", regNo: "61638", class: "X", guardian: "GOLAM SARWARE AMBIA", mobile: "8617085490" },
+            { sl: 42, name: "SAHEB REJA AHAMMED", regNo: "60496", class: "X", guardian: "SAHEB REJA AHAMMED", mobile: "7797908515" },
+            { sl: 43, name: "ABU RAIHAN", regNo: "60237", class: "X", guardian: "MD AKHTAR HOSSAIN", mobile: "8972625960" },
+            { sl: 44, name: "SUHAG RANA", regNo: "56802", class: "X", guardian: "MD ANIKUL ISLSM", mobile: "9733232645" },
+            { sl: 45, name: "MEHEBUB ALAM", regNo: "56658", class: "X", guardian: "NEJAMUDDIN SEKH", mobile: "9775148139" },
+            { sl: 46, name: "SAFIUR RAHAMAN", regNo: "46300", class: "X", guardian: "SENAUL HOQUE", mobile: "9046816310" },
+            { sl: 47, name: "ABU TAHER", regNo: "51579", class: "X", guardian: "MAKTARUL ISLAM", mobile: "8927735308" },
+            { sl: 48, name: "NUR AKASH HOSSAIN", regNo: "46617", class: "X", guardian: "N/A", mobile: "9717291536" },
+            { sl: 49, name: "MISBAHUR RAHAMAN", regNo: "46556", class: "X", guardian: "N/A", mobile: "9733405972" },
+            { sl: 50, name: "SAHARIYA MOSTAFA", regNo: "46408", class: "X", guardian: "N/A", mobile: "8918064588" },
+            { sl: 51, name: "SAHARIAD MUSTAFI", regNo: "46231", class: "X", guardian: "JAHANGIR ALAM", mobile: "9732970340" },
+            { sl: 52, name: "AJIJ IKBAL ANSARI", regNo: "46070", class: "X", guardian: "N/A", mobile: "9593714880" },
+            { sl: 53, name: "SARFARAJ ALAM", regNo: "45995", class: "X", guardian: "N/A", mobile: "9647171461" },
+            { sl: 54, name: "JUNAYED SARKAR", regNo: "45947", class: "X", guardian: "N/A", mobile: "9064167022" },
+            { sl: 55, name: "MD SAKIB AHAMED", regNo: "45839", class: "X", guardian: "N/A", mobile: "9382339605" },
+            { sl: 56, name: "FAHIM AMAN", regNo: "45802", class: "X", guardian: "MOHIRUDDIN MIA", mobile: "9064166257" },
+            { sl: 57, name: "ROHIT HUSSAIN", regNo: "45777", class: "X", guardian: "N/A", mobile: "7384383653" },
+            { sl: 58, name: "IMRAN ALAM", regNo: "45726", class: "X", guardian: "N/A", mobile: "8944933418" },
+            { sl: 59, name: "RAIHAN REJA", regNo: "45703", class: "X", guardian: "REJAUL ISLAM", mobile: "9735090840" },
+            { sl: 60, name: "SAMRAT JAHID HASAN", regNo: "45639", class: "X", guardian: "N/A", mobile: "6297539391" },
+            { sl: 61, name: "RAHUL ISLAM", regNo: "56574", class: "X", guardian: "NUR ISLAM", mobile: "8768151514" },
+            { sl: 62, name: "MOSTAKIM SK", regNo: "55592", class: "X", guardian: "PESKAR ALI", mobile: "8348977475" },
+            { sl: 63, name: "MASUD RANA", regNo: "50751", class: "X", guardian: "ALTAB HOSSAIN", mobile: "8436754994" },
+            { sl: 64, name: "NAJIM HOSSAIN", regNo: "46367", class: "X", guardian: "N/A", mobile: "9593469509" },
+            { sl: 65, name: "SADIKUL ISLAM", regNo: "75751", class: "IX", guardian: "ABDUL KADER", mobile: "9775813473" },
+            { sl: 66, name: "JAHID ALAM", regNo: "74996", class: "IX", guardian: "IDRIS ALI", mobile: "8001013210" },
+            { sl: 67, name: "ASIKUL ISLAM", regNo: "74961", class: "IX", guardian: "GOLAM MORTUJA", mobile: "9735026990" },
+            { sl: 68, name: "MAHAMMAD NURJAMAL", regNo: "74959", class: "IX", guardian: "MAJEDUR RAHAMAN", mobile: "7407434929" },
+            { sl: 69, name: "MIRAJ MOLLA", regNo: "73956", class: "IX", guardian: "MATIUR MOLLA", mobile: "9871171696" },
+            { sl: 70, name: "MINOJ KAMAL", regNo: "73588", class: "IX", guardian: "MOJAFFAR HOSSAIN", mobile: "7865845983" },
+            { sl: 71, name: "ISAN TANBIR AHAMMED", regNo: "72539", class: "IX", guardian: "MD AJMAL HOSSAIN", mobile: "9732264299" },
+            { sl: 72, name: "SAHIL ISLAM", regNo: "69759", class: "IX", guardian: "NURUL ISLAM", mobile: "9734125747" },
+            { sl: 73, name: "MD JUYEL", regNo: "69712", class: "IX", guardian: "JABBAR ALI", mobile: "8145858410" },
+            { sl: 74, name: "MD AMIR ALI", regNo: "69684", class: "IX", guardian: "MD AKKAS ALI", mobile: "9733150287" },
+            { sl: 75, name: "TANBHIR SARKAR", regNo: "69489", class: "IX", guardian: "MONSUR ALI SARKAR", mobile: "9749598361" },
+            { sl: 76, name: "FARHAN AKHTAR", regNo: "69444", class: "IX", guardian: "ASADUL HAQUE", mobile: "9733318079" },
+            { sl: 77, name: "MD ATIKUR RAHAMAN", regNo: "69248", class: "IX", guardian: "MD AJIBUR RAHAMAN", mobile: "9733124775" },
+            { sl: 78, name: "RIJUAN HOQUE", regNo: "69233", class: "IX", guardian: "MD ASHRAFUL HOQUE", mobile: "8617017353" },
+            { sl: 79, name: "MEHEDI HASSAN", regNo: "69224", class: "IX", guardian: "AYUB ALI MIAH", mobile: "9734043120" },
+            { sl: 80, name: "YOUSUF ALI", regNo: "69211", class: "IX", guardian: "MANSAR ALI", mobile: "7407289604" },
+            { sl: 81, name: "SAUD ALAM", regNo: "69204", class: "IX", guardian: "MANIRUDDIN AHAMMAD", mobile: "9733383353" },
+            { sl: 82, name: "ROHAN ISLAM", regNo: "68882", class: "IX", guardian: "RAFIKUL ISLAM", mobile: "9734403836" },
+            { sl: 83, name: "RASHNAUL ISLAM", regNo: "68849", class: "IX", guardian: "GOLAM KABIR", mobile: "9733189824" },
+            { sl: 84, name: "SAMIUL ISLAM", regNo: "68083", class: "IX", guardian: "RABIUL ISLAM", mobile: "6294244236" },
+            { sl: 85, name: "BADIUL HAQUE", regNo: "66356", class: "IX", guardian: "SHAMSUL HAQUE", mobile: "9083594766" },
+            { sl: 86, name: "MD ALL AMIN HOSSAIN", regNo: "63076", class: "IX", guardian: "MD A.K.M FARUK HOSSAIN", mobile: "8918776473" },
+            { sl: 87, name: "SAMIM AKTAR", regNo: "63046", class: "IX", guardian: "MD ANIRUL ISLAM", mobile: "9593702133" },
+            { sl: 88, name: "ROHAN ISLAM", regNo: "50826", class: "IX", guardian: "SORIFUL ISLAM", mobile: "9733486837" },
+            { sl: 89, name: "MODASSER ALAM", regNo: "62916", class: "IX", guardian: "MANJUR ALAM", mobile: "8768389062" },
+            { sl: 90, name: "MD AHMAD REJA SAI", regNo: "62680", class: "IX", guardian: "MD ANSARUL SAI", mobile: "8617850481" },
+            { sl: 91, name: "SAYED AKMAL", regNo: "62036", class: "IX", guardian: "ANWAR TARIK", mobile: "9933305050" },
+            { sl: 92, name: "IRSHAD HABIBULLA", regNo: "61857", class: "IX", guardian: "LATE ABDUL AJIJ", mobile: "9091282259" },
+            { sl: 93, name: "MD MASUD ALAM", regNo: "61788", class: "IX", guardian: "SAFI KAMAL", mobile: "9733004398" },
+            { sl: 94, name: "KALIM SARJU", regNo: "61759", class: "IX", guardian: "ANSUL HOQUE", mobile: "9939895028" },
+            { sl: 95, name: "FARHAN REJA", regNo: "61751", class: "IX", guardian: "BENARUL ISLAM", mobile: "9064785338" },
+            { sl: 96, name: "NISHAT TANJIM", regNo: "61748", class: "IX", guardian: "ABDUL KADIR", mobile: "8918510628" },
+            { sl: 97, name: "HASIM TOHOSHIF", regNo: "61745", class: "IX", guardian: "ABDUL KADIR", mobile: "8918510628" },
+            { sl: 98, name: "FAISAL AZIZ", regNo: "50810", class: "IX", guardian: "ABDUL HAKIM", mobile: "7797921240" },
+            { sl: 99, name: "JOYEL RAHAMAN", regNo: "61675", class: "IX", guardian: "JABIUR RAHAMAN", mobile: "9775252662" },
+            { sl: 100, name: "MEHEDI HASAN", regNo: "60705", class: "IX", guardian: "MAJIBUR RAHAMAN", mobile: "6296214782" },
+            { sl: 101, name: "MOHAMMAD FIROJ ALAM", regNo: "59967", class: "IX", guardian: "N/A", mobile: "9002394985" },
+            { sl: 102, name: "SHAKHAWAT HUSSAIN", regNo: "56878", class: "IX", guardian: "ABJAL ALI", mobile: "9564958328" },
+            { sl: 103, name: "MD. AFSAN ALI", regNo: "56684", class: "IX", guardian: "AKBAR ALI", mobile: "9641520486" },
+            { sl: 104, name: "AJMAL HOSSAIN", regNo: "56295", class: "IX", guardian: "ABDUL RAHIM", mobile: "8670521470" },
+            { sl: 105, name: "MD SAYED SALMAN", regNo: "56272", class: "IX", guardian: "MD SARIFUL ISLAM", mobile: "6294807026" },
+            { sl: 106, name: "MD AYUB RAJ", regNo: "56122", class: "IX", guardian: "IMDADUL HOQUE", mobile: "9733095727" },
+            { sl: 107, name: "HAJIKUL HOSSAIN", regNo: "55961", class: "IX", guardian: "SIDDIK HOSSAIN", mobile: "6294808271" },
+            { sl: 108, name: "JAMIRUL ISLAM", regNo: "55267", class: "IX", guardian: "ROFIKUL ISLAM", mobile: "7432076947" },
+            { sl: 109, name: "IMTIYAZ ALI", regNo: "54370", class: "IX", guardian: "SAMIM AHMED", mobile: "7477433380" },
+            { sl: 110, name: "MD WOSIM AKTER", regNo: "54364", class: "IX", guardian: "MAHATAB HUSEN", mobile: "7908711484" },
+            { sl: 111, name: "MABUD ISLAM AMAN", regNo: "50805", class: "IX", guardian: "TAJIRUL ISLAM", mobile: "7797773814" },
+            { sl: 112, name: "JAHIR HOSSAIN", regNo: "50799", class: "IX", guardian: "AFCHHAR ALI", mobile: "7478551878" },
+            { sl: 113, name: "MD WASIM AKRAM", regNo: "50740", class: "IX", guardian: "LATE SERAJUDDIN AHAMED", mobile: "9734260178" },
+            { sl: 114, name: "MD NUR HAQUE", regNo: "50712", class: "IX", guardian: "MOJAMMEL HAQUE", mobile: "8373025220" },
+            { sl: 115, name: "AHAMMADULLA HABIB", regNo: "50692", class: "IX", guardian: "GOLAM RABBANI", mobile: "9800660037" },
+            { sl: 116, name: "MD. ZISHAN HOSSAIN", regNo: "50646", class: "IX", guardian: "MD ASLAM HOSSAIN", mobile: "9733070199" },
+            { sl: 117, name: "MD NASIF", regNo: "50624", class: "IX", guardian: "MOJIBUR RAHAMAN", mobile: "9733440875" },
+            { sl: 118, name: "MINNAT SAYAN ALAM", regNo: "50620", class: "IX", guardian: "JAHANGIR ALAM", mobile: "9732051502" },
+            { sl: 119, name: "SAHABAJ ALAM", regNo: "50406", class: "IX", guardian: "MASTAFA JAMAL", mobile: "9734020203" },
+            { sl: 120, name: "SAHARIAJ LIMAN", regNo: "50265", class: "IX", guardian: "KHALEDUR RAHAMAN", mobile: "9083156530" },
+            { sl: 121, name: "RAKIBUL ISLAM", regNo: "50020", class: "IX", guardian: "MAHIDUR RAHAMAN", mobile: "9734971276" },
+            { sl: 122, name: "REHAN KABIR", regNo: "49909", class: "IX", guardian: "JAHANGIR KABIR", mobile: "9735996922" },
+            { sl: 123, name: "MINHAJUL HAQUE", regNo: "49852", class: "IX", guardian: "MD NEFAUL HAQUE", mobile: "9647782553" },
+            { sl: 124, name: "JAMIL AKTAR", regNo: "75611", class: "VIII", guardian: "MD JAHANGIR ALAM", mobile: "8637834411" },
+            { sl: 125, name: "RIJUAN", regNo: "75481", class: "VIII", guardian: "HABIBULLAH", mobile: "8348441692" },
+            { sl: 126, name: "TANVIR ALAM", regNo: "56604", class: "VIII", guardian: "RAHAMAT ALI", mobile: "8447027073" },
+            { sl: 127, name: "ASIF ISLAM", regNo: "55438", class: "VIII", guardian: "AMENUR ISLAM", mobile: "9733342869" },
+            { sl: 128, name: "MD SAYAN MARFIJ ALAM", regNo: "55373", class: "VIII", guardian: "SAFIKUL ISLAM", mobile: "9064229496" },
+            { sl: 129, name: "SAKIBUL HASAN", regNo: "54671", class: "VIII", guardian: "N/A", mobile: "9593659568" },
+            { sl: 130, name: "ASMANUR ALAM", regNo: "74973", class: "VIII", guardian: "MAFIJUL ISLAM", mobile: "9711311681" },
+            { sl: 131, name: "ABDULLA HIL KAFI", regNo: "74776", class: "VIII", guardian: "RASID MIAH", mobile: "9734981290" },
+            { sl: 132, name: "TARIKUL ISLAM", regNo: "73927", class: "VIII", guardian: "MINARUL ISLAM", mobile: "8509840754" },
+            { sl: 133, name: "NAUSHIN SARKAR", regNo: "73922", class: "VIII", guardian: "AMINUL HOQUE", mobile: "8927398969" },
+            { sl: 134, name: "RUHAN ISRAFI", regNo: "73551", class: "VIII", guardian: "UMAR FARUK", mobile: "8768457729" },
+            { sl: 135, name: "MOSTOFA MONDAL", regNo: "73517", class: "VIII", guardian: "KAMRUL ISLAM MANDAL", mobile: "9735025308" },
+            { sl: 136, name: "IRFAN ALI", regNo: "72651", class: "VIII", guardian: "MASTARUL RAHAMAN", mobile: "9851414278" },
+            { sl: 137, name: "SAYAN REJA", regNo: "56626", class: "VIII", guardian: "JEWEL HOQUE", mobile: "9593315269" },
+            { sl: 138, name: "RAIS ISLAM", regNo: "69644", class: "VIII", guardian: "NUR ISLAM", mobile: "8927589389" },
+            { sl: 139, name: "HABIB HOSSAIN", regNo: "69606", class: "VIII", guardian: "MOSARAF HOSSAIN", mobile: "9733129177" },
+            { sl: 140, name: "MEHEBUB ALAM", regNo: "69584", class: "VIII", guardian: "ABBAS ALI", mobile: "8348626298" },
+            { sl: 141, name: "RIYAZ RAHAMAN", regNo: "69556", class: "VIII", guardian: "MATIUR RAHAMAN", mobile: "7872562151" },
+            { sl: 142, name: "MANOYAR HOSSAIN", regNo: "69529", class: "VIII", guardian: "GOLAM MOSTAFA", mobile: "7872923460" },
+            { sl: 143, name: "SAKIL PARVEJ", regNo: "69306", class: "VIII", guardian: "MIZANUR RAHMAN", mobile: "9593221732" },
+            { sl: 144, name: "ZUBAIR ISLAM", regNo: "69227", class: "VIII", guardian: "SAIFUL HAQUE", mobile: "8515082755" },
+            { sl: 145, name: "MAZAFFAR ALI", regNo: "69129", class: "VIII", guardian: "MUKTAR ALI", mobile: "7501685295" },
+            { sl: 146, name: "AFRAZ AKTAR", regNo: "69036", class: "VIII", guardian: "AKTAR HOSSAIN", mobile: "8371803930" },
+            { sl: 147, name: "MD ARIYAN", regNo: "69029", class: "VIII", guardian: "RUHUL AMIN", mobile: "9810821303" },
+            { sl: 148, name: "SUMAN HASAN", regNo: "67544", class: "VIII", guardian: "MD NUR YEAZDANI", mobile: "7001922880" },
+            { sl: 149, name: "RAJBIR SEKHAWAT", regNo: "66641", class: "VIII", guardian: "MASUD AJAM SIDDIKI", mobile: "7001444044" },
+            { sl: 150, name: "NAYEEM ISLAM", regNo: "65708", class: "VIII", guardian: "GOLAM RABBANI", mobile: "9734968672" },
+            { sl: 151, name: "MD ANAS HOSSAIN", regNo: "62983", class: "VIII", guardian: "ARIF HOSSAIN", mobile: "9734161654" },
+            { sl: 152, name: "MD FARHAN ASHRAF", regNo: "62046", class: "VIII", guardian: "MD NAZIRUDDIN", mobile: "9735076487" },
+            { sl: 153, name: "MD WAHID PARVEZ", regNo: "62007", class: "VIII", guardian: "ABUL AZAD", mobile: "9064308615" },
+            { sl: 154, name: "MD JAHID HASSAIN", regNo: "61956", class: "VIII", guardian: "ASRAFUL ALAM", mobile: "9734067950" },
+            { sl: 155, name: "RUMAN MIA", regNo: "61850", class: "VIII", guardian: "ISFAUL MIA", mobile: "9382772093" },
+            { sl: 156, name: "MD MOSTAKIM", regNo: "61838", class: "VIII", guardian: "MANJUR ALAM", mobile: "9002293716" },
+            { sl: 157, name: "SAMSAED ALAM", regNo: "61833", class: "VIII", guardian: "ROFIKUL ALAM", mobile: "9734989837" },
+            { sl: 158, name: "TOUSIF RAMIZ", regNo: "61828", class: "VIII", guardian: "IMRUL KAYESH", mobile: "9851672900" },
+            { sl: 159, name: "SAYEED SARKAR", regNo: "61799", class: "VIII", guardian: "JIAUR SARKAR", mobile: "9593602223" },
+            { sl: 160, name: "JUNAYAT AMAN", regNo: "61775", class: "VIII", guardian: "REJAUL HOQUE", mobile: "8145876984" },
+            { sl: 161, name: "SARFARAJ AKTAR", regNo: "61743", class: "VIII", guardian: "ANJUL HOQUE", mobile: "7703964033" },
+            { sl: 162, name: "AKRAM ALI", regNo: "61639", class: "VIII", guardian: "AKBAR ALI MOMIN", mobile: "9734930161" },
+            { sl: 163, name: "MD MURSALIN", regNo: "56979", class: "VIII", guardian: "MANSER ALI", mobile: "9811606738" },
+            { sl: 164, name: "YAKUB ALI", regNo: "56928", class: "VIII", guardian: "RAJJAK HOSSAIN", mobile: "8287905109" },
+            { sl: 165, name: "NUR ALAM", regNo: "56877", class: "VIII", guardian: "GOLAM MOSTAFA", mobile: "8906153785" },
+            { sl: 166, name: "RAMIJ REJA", regNo: "56248", class: "VIII", guardian: "AJARUL ISLAM", mobile: "9775961364" },
+            { sl: 167, name: "SUNNY ARAFAT", regNo: "56189", class: "VIII", guardian: "FAZLE FIRDOUS", mobile: "8768695404" },
+            { sl: 168, name: "MD TOWFAYE NOORY", regNo: "56078", class: "VIII", guardian: "MABUD HASAN", mobile: "8918055402" },
+            { sl: 169, name: "MD AIMAN HOSSAIN", regNo: "55940", class: "VIII", guardian: "TAFAJJAL HOSSAIN", mobile: "9531555654" },
+            { sl: 170, name: "NAYEEM SIDDIKI", regNo: "55854", class: "VIII", guardian: "INTEAZ ALAM SIDDIKI", mobile: "7001053043" },
+            { sl: 171, name: "MASUM REJA", regNo: "55708", class: "VIII", guardian: "MAJAHAR ISLAM", mobile: "8001443347" },
+            { sl: 172, name: "MD. NAJMUS", regNo: "55482", class: "VIII", guardian: "MD. JILLUR RAHAMAN", mobile: "9733207336" },
+            { sl: 173, name: "MD WASIM AKRAM", regNo: "62042", class: "VIII", guardian: "BABUL HUSSAIN", mobile: "8967292062" },
+            { sl: 174, name: "MINJARUL ISLAM", regNo: "55365", class: "VIII", guardian: "ISMAIL AHAMMAD", mobile: "8250939100" },
+            { sl: 175, name: "YEASIR RAHAMAN", regNo: "69853", class: "VII", guardian: "N/A", mobile: "7551868488" },
+            { sl: 176, name: "Miraj Miah", regNo: "69991", class: "VII", guardian: "N/A", mobile: "7601822286" },
+            { sl: 177, name: "SAFAYET ALI", regNo: "61570", class: "VII", guardian: "AJAHAR ALI", mobile: "8250285689" },
+            { sl: 178, name: "MD ABDULLA AMIN", regNo: "74967", class: "VII", guardian: "DELOAR HOSSAIN", mobile: "9563924894" },
+            { sl: 179, name: "MD JISAN", regNo: "74599", class: "VII", guardian: "ANDUR RAJJAK", mobile: "6297880412" },
+            { sl: 180, name: "MD MOSIUR RAHAMAN", regNo: "74160", class: "VII", guardian: "MD AJIBUR RAHAMAN", mobile: "9733124775" },
+            { sl: 181, name: "TAMIM SARKAR", regNo: "74019", class: "VII", guardian: "ALTAB HOSSAIN SARKAR", mobile: "9734914848" },
+            { sl: 182, name: "JAMIL HASRAT", regNo: "73847", class: "VII", guardian: "MD SAMSUDDIN", mobile: "7001926098" },
+            { sl: 183, name: "OMIT HOSSAIN", regNo: "62215", class: "VII", guardian: "HAJEKUL ISLAM", mobile: "9775408824" },
+            { sl: 184, name: "TANBIR SAKIB", regNo: "73638", class: "VII", guardian: "SAHAJAN KABIR", mobile: "7001246862" },
+            { sl: 185, name: "RAJ MIAH", regNo: "73508", class: "VII", guardian: "NUR HOSEEN MIA", mobile: "8145512449" },
+            { sl: 186, name: "MD KORIM", regNo: "73339", class: "VII", guardian: "AKBAR ALI", mobile: "9647846013" },
+            { sl: 187, name: "ARIYAN CHOUDHURY", regNo: "70078", class: "VII", guardian: "ALAMGIR CHOUDHURY", mobile: "8670223311" },
+            { sl: 188, name: "TOHIDUL ISLAM", regNo: "69750", class: "VII", guardian: "RAJJAK HOSSAIN", mobile: "9734014708" },
+            { sl: 189, name: "MD AQSA", regNo: "69691", class: "VII", guardian: "ASGAR ALI", mobile: "8927050810" },
+            { sl: 190, name: "AYAN HOSSAIN", regNo: "69593", class: "VII", guardian: "IKTAR HOSSAIN", mobile: "9733264801" },
+            { sl: 191, name: "ABU RAIHAN", regNo: "69173", class: "VII", guardian: "TAHER ALI", mobile: "7029747690" },
+            { sl: 192, name: "MD MATIN ALI", regNo: "69166", class: "VII", guardian: "RUSTAM ALI", mobile: "9933043554" },
+            { sl: 193, name: "RIFATUL ISLAM", regNo: "69080", class: "VII", guardian: "RAISUL ISLAM", mobile: "9734121110" },
+            { sl: 194, name: "AFTAB ALI RAHAMAN", regNo: "68952", class: "VII", guardian: "AFZAL ALI RAHAMAN", mobile: "7001837783" },
+            { sl: 195, name: "RIJWANUR RAHAMAN", regNo: "68941", class: "VII", guardian: "SAIDUR MIYA", mobile: "9733405972" },
+            { sl: 196, name: "LISAN AZIOM", regNo: "68940", class: "VII", guardian: "MOJAHAR HOSSAIN", mobile: "7303950638" },
+            { sl: 197, name: "MAMUN AHAMED", regNo: "68914", class: "VII", guardian: "TARIK AHAMED", mobile: "9647710125" },
+            { sl: 198, name: "MOHAMMAD BADRUDDUJA", regNo: "68843", class: "VII", guardian: "ABDUR RAHIM", mobile: "8145720832" },
+            { sl: 199, name: "RIYAJUL ISLAM", regNo: "59817", class: "VII", guardian: "A K M HASANUZZAMAN", mobile: "9733178102" },
+            { sl: 200, name: "JULFIKAR ALI", regNo: "66867", class: "VII", guardian: "SATTAR ALI", mobile: "8436096061" },
+            { sl: 201, name: "INFAN PARVAJ", regNo: "66446", class: "VII", guardian: "WALIUL HOQUE", mobile: "9144806996" },
+            { sl: 202, name: "SAHEL AKHTAR", regNo: "65843", class: "VII", guardian: "ARJAUL HAQUE", mobile: "6351325148" },
+            { sl: 203, name: "NABI HASAN", regNo: "65819", class: "VII", guardian: "MD RAIZUDDIN", mobile: "9883275136" },
+            { sl: 204, name: "MUZAHID AZAM", regNo: "65631", class: "VII", guardian: "SALEHUDDIN", mobile: "9735969424" },
+            { sl: 205, name: "SOHAN REJA", regNo: "62993", class: "VII", guardian: "HASANAINE ALAM", mobile: "8972103738" },
+            { sl: 206, name: "SHANUWAZ HOSSAIN", regNo: "62975", class: "VII", guardian: "AHAD SK", mobile: "9733288525" },
+            { sl: 207, name: "KAYES REZA", regNo: "61894", class: "VII", guardian: "AKTAR MAHAMMAD", mobile: "9775391150" },
+            { sl: 208, name: "SAKIB ALI", regNo: "61888", class: "VII", guardian: "ABUL KALAM AJAD", mobile: "9911767643" },
+            { sl: 209, name: "RAHIL RAHAMAN", regNo: "61837", class: "VII", guardian: "MASEDUR RAHAMAN", mobile: "9734948056" },
+            { sl: 210, name: "TANJIR ALAM", regNo: "61836", class: "VII", guardian: "IMTEAJUL HOQUE CHOWDHURY", mobile: "7042278314" },
+            { sl: 211, name: "JAHID AKTER", regNo: "61763", class: "VII", guardian: "MD JIAUL HOQUE", mobile: "9733415011" },
+            { sl: 212, name: "RIYAJ HOSSAIN", regNo: "61693", class: "VII", guardian: "HAYAT ALI", mobile: "7431960877" },
+            { sl: 213, name: "MD AFIF", regNo: "61691", class: "VII", guardian: "MD EMDADUL HOQUE", mobile: "9733464970" },
+            { sl: 214, name: "MD RIZWAN ALAM", regNo: "61611", class: "VII", guardian: "MD YOUSUF ALAM", mobile: "9883272972" },
+            { sl: 215, name: "ROHAN ALAM", regNo: "60651", class: "VII", guardian: "MONOWAR ALAM", mobile: "8145754719" },
+            { sl: 216, name: "SARFAZ RAHMAN", regNo: "59825", class: "VII", guardian: "SAIDUR RAHMAN", mobile: "9732775970" },
+            { sl: 217, name: "RAKIBUL ISLAM", regNo: "69600", class: "VI", guardian: "EKBAL HOSSAIN", mobile: "8918881396" },
+            { sl: 218, name: "SARFARAJ MIYA", regNo: "74082", class: "VI", guardian: "DURUL MIHA", mobile: "8372059451" },
+            { sl: 219, name: "JUNAID ISLAM", regNo: "74075", class: "VI", guardian: "SADEKUL ISLAM", mobile: "6297946053" },
+            { sl: 220, name: "MD SAHID MONDAL", regNo: "73528", class: "VI", guardian: "HASAN MONDAL", mobile: "9734931073" },
+            { sl: 221, name: "SAHUD ALAM", regNo: "69718", class: "VI", guardian: "MAHATAB HUSEN", mobile: "9332421361" },
+            { sl: 222, name: "IFTIKHAR HOQUE", regNo: "69711", class: "VI", guardian: "ASRAFUL HOQUE", mobile: "9735033448" },
+            { sl: 223, name: "RASHED ALI", regNo: "69483", class: "VI", guardian: "INSAN ALI", mobile: "8372819276" },
+            { sl: 224, name: "MUJTAHID HASSAN", regNo: "69473", class: "VI", guardian: "KAMRUJ JAMAN", mobile: "7866814735" },
+            { sl: 225, name: "MIJANUR ALI AKHTAR", regNo: "69420", class: "VI", guardian: "MASUD ALI AKHTAR", mobile: "7432006909" },
+            { sl: 226, name: "ROHAN BADSA", regNo: "69313", class: "VI", guardian: "ANIKUL ISLAM", mobile: "9775970669" },
+            { sl: 227, name: "ASIF IQBAL", regNo: "69242", class: "VI", guardian: "MOSIAR RAHAMAN", mobile: "8918589672" },
+            { sl: 228, name: "MURSHID REJA", regNo: "69179", class: "VI", guardian: "MOJAHAR ISLAM", mobile: "8001443347" },
+            { sl: 229, name: "ASFAK RAHAMAN", regNo: "69132", class: "VI", guardian: "AKMAL ALI RAHAMAN", mobile: "9733352105" },
+            { sl: 230, name: "MD MINHAJ ALI", regNo: "69123", class: "VI", guardian: "ANOWAR ALI", mobile: "8145952575" },
+            { sl: 231, name: "MD LABIB", regNo: "69112", class: "VI", guardian: "MD BABAR", mobile: "8373867078" },
+            { sl: 232, name: "ALFAJ HOQUE", regNo: "69064", class: "VI", guardian: "MOJAMMEL HOQUE", mobile: "8250170988" },
+            { sl: 233, name: "MD SALAUDDIN", regNo: "68946", class: "VI", guardian: "ABU TAHER", mobile: "9330749020" },
+            { sl: 234, name: "RIYAZ MURSALIN", regNo: "67581", class: "VI", guardian: "MD KAYEDE AZAM ZINNA", mobile: "9732231907" },
+            { sl: 235, name: "RAHAT SIDDIK", regNo: "67567", class: "VI", guardian: "RAJIB SIDDIK", mobile: "8768339726" },
+            { sl: 236, name: "AMAN BIN HASSAN", regNo: "66181", class: "VI", guardian: "OBAIDULLAH HASSAIN", mobile: "9734952252" },
+            { sl: 237, name: "AMAN RAJ", regNo: "65940", class: "VI", guardian: "MUSTAFIR RAHAMAN", mobile: "8001173147" },
+            { sl: 238, name: "MD NUMAN", regNo: "65827", class: "VI", guardian: "MD RAMIJUDDIN", mobile: "9064976714" },
+            { sl: 239, name: "SAYON MIRJA", regNo: "65576", class: "VI", guardian: "MIRJA TAHIDUR ALAM", mobile: "9609991594" },
+            { sl: 240, name: "JUNED RAHAMAN", regNo: "75486", class: "V", guardian: "SABEDUR RAHAMAN", mobile: "7678478351" },
+            { sl: 241, name: "NASIM REJA", regNo: "74774", class: "V", guardian: "MD RAFIK", mobile: "7550957307" },
+            { sl: 242, name: "MOSTAFIJUR RAHAMAN", regNo: "74333", class: "V", guardian: "MOHIDUR RAHAMAN", mobile: "9933891120" },
+            { sl: 243, name: "MAHID HOSSAIN", regNo: "74083", class: "V", guardian: "DILDAR HOSSAIN", mobile: "6295037220" },
+            { sl: 244, name: "GOLAM YEAZDANI", regNo: "73701", class: "V", guardian: "MD MOSTAFA HOSSAIN", mobile: "9734053520" },
+            { sl: 245, name: "ARMAN ALI", regNo: "73656", class: "V", guardian: "MERAJUL HOQUE", mobile: "7679376081" },
+            { sl: 246, name: "TOHID REJA", regNo: "73635", class: "V", guardian: "NURJAMAN ISLAM", mobile: "7872257016" },
+            { sl: 247, name: "RAHAT ISLAM", regNo: "73576", class: "V", guardian: "MINARUL ISLAM", mobile: "8653696371" },
+            { sl: 248, name: "MD JISAN", regNo: "73572", class: "V", guardian: "JAKIR HOSSAIN", mobile: "7602111159" },
+            { sl: 249, name: "RAIS WASIT", regNo: "73561", class: "V", guardian: "MOFAJJEL HOSSAIN", mobile: "9735079363" },
+            { sl: 250, name: "FAHAD ISLAM", regNo: "73520", class: "V", guardian: "RAFIKUL ISLAM", mobile: "7797143271" },
+            { sl: 251, name: "MD SAFIK REZA", regNo: "73507", class: "V", guardian: "HAJRAT ALI", mobile: "7407337171" },
+            { sl: 252, name: "SADMAN SAKIB", regNo: "73504", class: "V", guardian: "MAJEDUR RAHAMAN", mobile: "9153309100" },
+            { sl: 253, name: "IRFAN AHAMED", regNo: "73503", class: "V", guardian: "IMDADUR RAHAMAN", mobile: "9647719293" },
+            { sl: 254, name: "MD SOLEMAN", regNo: "67119", class: "IX", guardian: "MD NASIRUDDIN", mobile: "9735082330" }
+        ];
+
+        // Teachers & Staff Database parsed from admin CSV
+        const administrativeStaff = [
+            { sl: 1, name: "BASIR MURNU", type: "Sweeper", designation: "Sweeper", empCode: "N/A", joinDate: "N/A", mobile: "9718691888", card: "N/A", cardNo: "N/A" },
+            { sl: 2, name: "SAMSAD ALI", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF BIOLOGY", empCode: "N/A", joinDate: "N/A", mobile: "8927037131", card: "AADHAR CARD", cardNo: "830025361128" },
+            { sl: 3, name: "SAHEDUR RAHAMAN", type: "Cleaner", designation: "Cleaner", empCode: "N/A", joinDate: "N/A", mobile: "7872706898", card: "AADHAR CARD", cardNo: "544501045445" },
+            { sl: 4, name: "MD NOWAZ SHARIF", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF BIOLOGY", empCode: "10493", joinDate: "2025-12-15", mobile: "9609801531", card: "AADHAR CARD", cardNo: "617057982531" },
+            { sl: 5, name: "MD NURJJAMAN", type: "Assistant Teacher", designation: "Assistant Teacher (Guest)", empCode: "N/A", joinDate: "2025-12-03", mobile: "9679631662", card: "N/A", cardNo: "N/A" },
+            { sl: 6, name: "ALAUDDAIN SARKAR", type: "Librarian", designation: "OFFICE STAFF(LIBRARIAN)", empCode: "9295", joinDate: "2025-10-19", mobile: "7076362759", card: "AADHAR CARD", cardNo: "722179896808" },
+            { sl: 7, name: "MONOWAR RAHAMAN MOLLA", type: "Accountant", designation: "ACCOUNTANT", empCode: "9708", joinDate: "2025-05-17", mobile: "9749202076", card: "AADHAR CARD", cardNo: "366167683264" },
+            { sl: 8, name: "SK NAZIMUDDIN", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF HISTORY", empCode: "9300", joinDate: "2025-07-04", mobile: "9734272416", card: "AADHAR CARD", cardNo: "966962990923" },
+            { sl: 9, name: "MD ABDUL MALEK", type: "Office Incharge", designation: "Office Incharge", empCode: "9579", joinDate: "2025-02-10", mobile: "9382941731", card: "AADHAR CARD", cardNo: "508720703862" },
+            { sl: 10, name: "Md Hedaitullah", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF MATH", empCode: "9298", joinDate: "2025-02-05", mobile: "9832628619", card: "AADHAR CARD", cardNo: "624258897060" },
+            { sl: 11, name: "Sajjad Ali", type: "Dining Super", designation: "DINING SUPER", empCode: "7458", joinDate: "2023-03-02", mobile: "9718691880", card: "AADHAR CARD", cardNo: "614311608351" },
+            { sl: 12, name: "GOLAM MURTUZA", type: "Hostel Super", designation: "ASSISTANT TEACHER OF BENGALI", empCode: "7437", joinDate: "2023-02-18", mobile: "9609970385", card: "AADHAAR", cardNo: "852613994645" },
+            { sl: 13, name: "MERAJUL ISLAM", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF ENGLISH", empCode: "8287", joinDate: "2024-01-24", mobile: "7679831682", card: "AADHAAR", cardNo: "659487988820" },
+            { sl: 14, name: "SAIFUL ISLAM", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF HISTORY", empCode: "8286", joinDate: "2024-01-24", mobile: "9735920672", card: "AADHAAR", cardNo: "292190298070" },
+            { sl: 15, name: "AMAN SARKAR", type: "Moulana", designation: "MOULANA", empCode: "9151", joinDate: "2025-01-05", mobile: "7908900362", card: "AADHAAR", cardNo: "898732671840" },
+            { sl: 16, name: "MASUD ALAM", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF ENGLISH", empCode: "9149", joinDate: "2025-03-05", mobile: "9641173609", card: "AADHAAR", cardNo: "200023584709" },
+            { sl: 17, name: "SK ROUSAN ALAM", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF ENGLISH", empCode: "9150", joinDate: "2025-01-05", mobile: "9874256579", card: "AADHAAR", cardNo: "812259142898" },
+            { sl: 18, name: "Mostafijur Rahaman", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF MATH", empCode: "7438", joinDate: "N/A", mobile: "9735258692", card: "AADHAR CARD", cardNo: "839003450713" },
+            { sl: 19, name: "Md Ibrahim", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF PHYSICS", empCode: "7085", joinDate: "N/A", mobile: "9674664124", card: "AADHAAR", cardNo: "313747356584" },
+            { sl: 20, name: "Golam Mustafa", type: "Assistant Teacher", designation: "ASSISTANT TEACHER OF GEOGRAPHY", empCode: "7446", joinDate: "2023-03-13", mobile: "9564329324", card: "N/A", cardNo: "N/A" },
+            { sl: 21, name: "Saiful Islam", type: "Teacher-In-Charge", designation: "ASSISTANT TEACHER OF GEOGRAPHY", empCode: "4506", joinDate: "2019-05-05", mobile: "6297580586", card: "AADHAR CARD", cardNo: "995867828079" },
+            { sl: 22, name: "Sadrul Alam", type: "Canteen Manager", designation: "ASSISTANT TEACHER OF ARABIC / CANTEEN MANAGER", empCode: "7277", joinDate: "N/A", mobile: "897205642", card: "AADHAAR", cardNo: "601844002888" },
+            { sl: 23, name: "Mijan Ali", type: "Branch-In-Charge", designation: "Branch-in-Charge", empCode: "3635", joinDate: "2018-09-27", mobile: "8145623535", card: "N/A", cardNo: "N/A" }
+        ];
+
+        // Sample Books
+        const sampleBooks = [
+            { id: "B-1001", title: "NCERT Biology Class X", author: "NCERT", isbn: "978-8174504920", qty: 10, available: 10 },
+            { id: "B-1002", title: "Secondary Mathematics", author: "R.S. Aggarwal", isbn: "978-9350419355", qty: 8, available: 8 },
+            { id: "B-1003", title: "A Brief History of Time", author: "Stephen Hawking", isbn: "978-0553380163", qty: 5, available: 5 },
+            { id: "B-1004", title: "High School English Grammar", author: "Wren & Martin", isbn: "978-9352530144", qty: 12, available: 12 },
+            { id: "B-1005", title: "Indian History Concept Book", author: "Dr. Majid Husain", isbn: "978-9352605347", qty: 6, available: 6 }
+        ];
+
+        // LocalStorage Initialization
+        let books = JSON.parse(localStorage.getItem('ala_library_books')) || sampleBooks;
+        let issuedLogs = JSON.parse(localStorage.getItem('ala_library_issued')) || [];
+        let students = schoolStudents;
+        let staff = administrativeStaff;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const loggedIn = localStorage.getItem('ala_library_logged_in');
+            if (loggedIn === 'true') {
+                showApp();
+            } else {
+                showLogin();
+            }
+            setCurrentDate();
+            initializeDropdowns();
+        });
+
+        // SVG fallback loader for Al-Ameen logo in case file is absent
+        function handleLogoError(imgElement) {
+            imgElement.onerror = null; // Prevent infinite loop
+            // Renders a high-quality SVG circle with Green background and a Golden book emblem
+            imgElement.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23064e3b' stroke='%23f59e0b' stroke-width='3'/><path d='M30,40 Q50,30 70,40 L70,70 Q50,60 30,70 Z' fill='none' stroke='%23f59e0b' stroke-width='4'/><path d='M50,35 L50,65' fill='none' stroke='%23f59e0b' stroke-width='3'/><circle cx='50' cy='22' r='4' fill='%23f59e0b'/></svg>";
+        }
+
+        function setCurrentDate() {
+            const dateObj = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').innerText = dateObj.toLocaleDateString('en-US', options);
+        }
+
+        // Login Logic
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            
+            // Credentials specified: 9382941731
+            if (u === '9382941731' && p === '9382941731') {
+                localStorage.setItem('ala_library_logged_in', 'true');
+                document.getElementById('login-error').classList.add('hidden');
+                showApp();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('ala_library_logged_in');
+            showLogin();
+        }
+
+        function showLogin() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+        }
+
+        function showApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            updateDashboardStats();
+            renderBooks();
+            renderStudents();
+            renderTeachers();
+            renderIssuedLogs();
+            populateIssueSelectors();
+        }
+
+        // Tab System Control
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(el => el.classList.add('hidden'));
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-emerald-800', 'text-white');
+                btn.classList.add('text-emerald-100', 'hover:bg-emerald-900');
+            });
+
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-emerald-100', 'hover:bg-emerald-900');
+                activeBtn.classList.add('bg-emerald-800', 'text-white');
+            }
+
+            const titlesMap = {
+                'dashboard': 'Dashboard Overview',
+                'books': 'Books Inventory',
+                'issue': 'Book Checkout Counter',
+                'issued-list': 'Issued Book Logs',
+                'students': 'Students Database (Class-Wise)',
+                'teachers': 'Teachers & Staff Roster'
+            };
+            document.getElementById('page-title').innerText = titlesMap[tabId] || 'Library Portal';
+
+            if (tabId === 'dashboard') updateDashboardStats();
+            if (tabId === 'books') renderBooks();
+            if (tabId === 'issue') populateIssueSelectors();
+            if (tabId === 'issued-list') renderIssuedLogs();
+            if (tabId === 'students') renderStudents();
+            if (tabId === 'teachers') renderTeachers();
+        }
+
+        // Stats Builder
+        function updateDashboardStats() {
+            const totalBooksCount = books.reduce((sum, bk) => sum + parseInt(bk.qty), 0);
+            const activeIssues = issuedLogs.filter(log => log.status === 'Issued').length;
+            
+            document.getElementById('stat-total-books').innerText = totalBooksCount;
+            document.getElementById('stat-issued-books').innerText = activeIssues;
+            document.getElementById('stat-total-students').innerText = students.length;
+            document.getElementById('stat-total-staff').innerText = staff.length;
+
+            // Compute Class Wise stats
+            const classCounts = { "V": 0, "VI": 0, "VII": 0, "VIII": 0, "IX": 0, "X": 0 };
+            students.forEach(s => {
+                if (classCounts[s.class] !== undefined) {
+                    classCounts[s.class]++;
+                }
+            });
+
+            const grid = document.getElementById('class-stats-grid');
+            grid.innerHTML = '';
+            for (const [cls, count] of Object.entries(classCounts)) {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 border border-slate-150 p-4 rounded-lg text-center shadow-sm";
+                card.innerHTML = `
+                    <div class="text-xs font-bold text-slate-400 uppercase">Class ${cls}</div>
+                    <div class="text-2xl font-bold text-emerald-800 mt-1">${count}</div>
+                    <div class="text-[9px] text-slate-400 mt-0.5">Students registered</div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        // Render Books Database table
+        function renderBooks() {
+            const tbody = document.querySelector('#books-table tbody');
+            tbody.innerHTML = '';
+            
+            books.forEach(book => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-700">${book.id}</td>
+                    <td class="p-3 font-medium text-slate-900">${book.title}</td>
+                    <td class="p-3 text-slate-500">${book.author}</td>
+                    <td class="p-3">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${book.available > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">
+                            ${book.available} / ${book.qty} Copies Available
+                        </span>
+                    </td>
+                    <td class="p-3 text-right space-x-1.5">
+                        <button onclick="editBook('${book.id}')" class="text-emerald-700 hover:text-emerald-950 transition p-1"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteBook('${book.id}')" class="text-rose-600 hover:text-rose-800 transition p-1"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Quick book search filter
+        function searchBooks() {
+            const val = document.getElementById('search-book').value.toLowerCase();
+            const rows = document.querySelectorAll('#books-table tbody tr');
+            rows.forEach(row => {
+                const title = row.cells[1].innerText.toLowerCase();
+                const author = row.cells[2].innerText.toLowerCase();
+                if (title.includes(val) || author.includes(val)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        // Book Save action
+        document.getElementById('add-book-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const idInput = document.getElementById('edit-book-id').value;
+            const title = document.getElementById('book-title').value.trim();
+            const author = document.getElementById('book-author').value.trim();
+            const isbn = document.getElementById('book-isbn').value.trim() || 'N/A';
+            const qty = parseInt(document.getElementById('book-qty').value);
+
+            if (idInput) {
+                books = books.map(b => {
+                    if (b.id === idInput) {
+                        const diff = qty - b.qty;
+                        const newAvailable = Math.max(0, b.available + diff);
+                        return { ...b, title, author, isbn, qty, available: newAvailable };
+                    }
+                    return b;
+                });
+            } else {
+                const newId = 'B-' + Math.floor(1000 + Math.random() * 9000);
+                books.push({ id: newId, title, author, isbn, qty, available: qty });
+            }
+
+            localStorage.setItem('ala_library_books', JSON.stringify(books));
+            resetBookForm();
+            renderBooks();
+            updateDashboardStats();
+        });
+
+        function editBook(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+
+            document.getElementById('edit-book-id').value = book.id;
+            document.getElementById('book-title').value = book.title;
+            document.getElementById('book-author').value = book.author;
+            document.getElementById('book-isbn').value = book.isbn;
+            document.getElementById('book-qty').value = book.qty;
+
+            document.getElementById('book-form-title').innerText = "Edit Book Information";
+            document.getElementById('btn-save-book').innerText = "Update Book Details";
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        }
+
+        function deleteBook(id) {
+            if (confirm('Are you sure you want to remove this book from index?')) {
+                books = books.filter(b => b.id !== id);
+                localStorage.setItem('ala_library_books', JSON.stringify(books));
+                renderBooks();
+                updateDashboardStats();
+            }
+        }
+
+        function resetBookForm() {
+            document.getElementById('add-book-form').reset();
+            document.getElementById('edit-book-id').value = '';
+            document.getElementById('book-form-title').innerText = "Catalog New Book";
+            document.getElementById('btn-save-book').innerText = "Save Book";
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        // Render Students database with class filtering
+        function renderStudents() {
+            const selectedClass = document.getElementById('filter-student-class').value;
+            const tbody = document.querySelector('#students-table tbody');
+            tbody.innerHTML = '';
+            
+            students.forEach(s => {
+                if (selectedClass !== 'ALL' && s.class !== selectedClass) return;
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 border-b border-slate-100 transition';
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-emerald-800">${s.regNo}</td>
+                    <td class="p-3 font-medium text-slate-800">${s.name}</td>
+                    <td class="p-3"><span class="bg-emerald-50 text-emerald-800 font-bold px-2.5 py-0.5 rounded text-xs">Class ${s.class}</span></td>
+                    <td class="p-3 text-slate-500">${s.guardian || 'N/A'}</td>
+                    <td class="p-3 text-slate-500">${s.mobile || 'N/A'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Search Students list
+        function searchStudents() {
+            const val = document.getElementById('search-students').value.toLowerCase();
+            const rows = document.querySelectorAll('#students-table tbody tr');
+            rows.forEach(row => {
+                const reg = row.cells[0].innerText.toLowerCase();
+                const name = row.cells[1].innerText.toLowerCase();
+                const guardian = row.cells[3].innerText.toLowerCase();
+                if (reg.includes(val) || name.includes(val) || guardian.includes(val)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        // Render Teachers and Administrative Staff Directory
+        function renderTeachers() {
+            const tbody = document.querySelector('#teachers-table tbody');
+            tbody.innerHTML = '';
+
+            staff.forEach(member => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 border-b border-slate-100 transition';
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-500">${member.sl}</td>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-900">${member.name}</div>
+                        <div class="text-[10px] text-slate-400">Code: ${member.empCode}</div>
+                    </td>
+                    <td class="p-3">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${member.type === 'Assistant Teacher' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">
+                            ${member.designation}
+                        </span>
+                    </td>
+                    <td class="p-3 text-slate-500">${member.joinDate}</td>
+                    <td class="p-3">
+                        <div class="text-xs font-medium text-slate-700">${member.card}</div>
+                        <div class="text-[10px] text-slate-400">${member.cardNo}</div>
+                    </td>
+                    <td class="p-3 text-emerald-800 font-semibold">${member.mobile}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Search Staff Roster
+        function searchTeachers() {
+            const val = document.getElementById('search-teachers').value.toLowerCase();
+            const rows = document.querySelectorAll('#teachers-table tbody tr');
+            rows.forEach(row => {
+                const name = row.cells[1].innerText.toLowerCase();
+                const desig = row.cells[2].innerText.toLowerCase();
+                if (name.includes(val) || desig.includes(val)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        function initializeDropdowns() {
+            const today = new Date();
+            const returnDate = new Date();
+            returnDate.setDate(today.getDate() + 14);
+
+            document.getElementById('issue-date').value = today.toISOString().split('T')[0];
+            document.getElementById('return-date').value = returnDate.toISOString().split('T')[0];
+        }
+
+        function populateIssueSelectors() {
+            const studentSelect = document.getElementById('issue-student');
+            studentSelect.innerHTML = '';
+            
+            students.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.regNo;
+                opt.innerText = `[Reg: ${s.regNo}] ${s.name} (Class ${s.class})`;
+                studentSelect.appendChild(opt);
+            });
+
+            const bookSelect = document.getElementById('issue-book');
+            bookSelect.innerHTML = '<option value="">-- Choose Book --</option>';
+            books.forEach(b => {
+                if (b.available > 0) {
+                    const opt = document.createElement('option');
+                    opt.value = b.id;
+                    opt.innerText = `${b.title} [Stock: ${b.available}]`;
+                    bookSelect.appendChild(opt);
+                }
+            });
+        }
+
+        // Live filtration on checkout dropdown
+        function filterStudentOptions() {
+            const filterVal = document.getElementById('student-search-input').value.toLowerCase();
+            const options = document.getElementById('issue-student').options;
+            for (let i = 0; i < options.length; i++) {
+                const text = options[i].text.toLowerCase();
+                if (text.includes(filterVal)) {
+                    options[i].style.display = 'block';
+                } else {
+                    options[i].style.display = 'none';
+                }
+            }
+        }
+
+        // Issue book logic
+        document.getElementById('issue-book-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const regNo = document.getElementById('issue-student').value;
+            const bookId = document.getElementById('issue-book').value;
+            const issueDateVal = document.getElementById('issue-date').value;
+            const returnDateVal = document.getElementById('return-date').value;
+
+            if (!regNo) {
+                alert('Please search & choose a student from the dropdown list.');
+                return;
+            }
+
+            const targetStudent = students.find(s => s.regNo === regNo);
+            const targetBook = books.find(b => b.id === bookId);
+
+            if (targetBook && targetBook.available > 0) {
+                targetBook.available -= 1;
+                localStorage.setItem('ala_library_books', JSON.stringify(books));
+
+                const newIssue = {
+                    id: 'LOG-' + Math.floor(10000 + Math.random() * 90000),
+                    studentReg: targetStudent.regNo,
+                    studentName: targetStudent.name,
+                    studentClass: targetStudent.class,
+                    bookId: targetBook.id,
+                    bookTitle: targetBook.title,
+                    issueDate: issueDateVal,
+                    dueDate: returnDateVal,
+                    status: 'Issued'
+                };
+
+                issuedLogs.push(newIssue);
+                localStorage.setItem('ala_library_issued', JSON.stringify(issuedLogs));
+
+                // Form reset
+                document.getElementById('issue-book-form').reset();
+                document.getElementById('student-search-input').value = '';
+                initializeDropdowns();
+                alert('Book successfully issued!');
+                switchTab('issued-list');
+            } else {
+                alert('This book is currently out of stock.');
+            }
+        });
+
+        // Render Issue logs
+        function renderIssuedLogs() {
+            const tbody = document.querySelector('#issued-table tbody');
+            tbody.innerHTML = '';
+
+            issuedLogs.forEach(log => {
+                const isOverdue = new Date(log.dueDate) < new Date() && log.status === 'Issued';
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 border-b border-slate-100 transition';
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-700">${log.id}</td>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-800">${log.studentName}</div>
+                        <div class="text-[10px] text-slate-400">Reg: ${log.studentReg} | Class: ${log.studentClass}</div>
+                    </td>
+                    <td class="p-3">
+                        <div class="font-medium text-slate-900">${log.bookTitle}</div>
+                        <div class="text-[10px] text-slate-400">Book ID: ${log.bookId}</div>
+                    </td>
+                    <td class="p-3 text-slate-500">
+                        <div>${log.issueDate} to</div>
+                        <div class="font-bold text-slate-700">${log.dueDate}</div>
+                    </td>
+                    <td class="p-3">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border ${log.status === 'Returned' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : isOverdue ? 'bg-red-50 text-red-700 border-red-100 animate-pulse' : 'bg-amber-50 text-amber-700 border-amber-100'}">
+                            ${log.status === 'Returned' ? 'Returned' : isOverdue ? 'Overdue' : 'Checked Out'}
+                        </span>
+                    </td>
+                    <td class="p-3 text-right">
+                        ${log.status === 'Issued' ? `
+                            <button onclick="returnBook('${log.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1 rounded font-bold text-[11px] transition shadow-sm border border-emerald-200">
+                                Return Book
+                            </button>
+                        ` : `
+                            <span class="text-slate-400 text-xs font-semibold"><i class="fa-solid fa-circle-check text-emerald-600"></i> Closed</span>
+                        `}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function searchIssued() {
+            const val = document.getElementById('search-issued').value.toLowerCase();
+            const rows = document.querySelectorAll('#issued-table tbody tr');
+            rows.forEach(row => {
+                const sName = row.cells[1].innerText.toLowerCase();
+                const bTitle = row.cells[2].innerText.toLowerCase();
+                if (sName.includes(val) || bTitle.includes(val)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        // Return book processing
+        function returnBook(logId) {
+            const log = issuedLogs.find(l => l.id === logId);
+            if (!log) return;
+
+            const targetBook = books.find(b => b.id === log.bookId);
+            if (targetBook) {
+                targetBook.available = Math.min(targetBook.qty, targetBook.available + 1);
+                localStorage.setItem('ala_library_books', JSON.stringify(books));
+            }
+
+            log.status = 'Returned';
+            localStorage.setItem('ala_library_issued', JSON.stringify(issuedLogs));
+            
+            renderIssuedLogs();
+            updateDashboardStats();
+            alert('Book has been marked as returned.');
+        }
+    </script>
+</body>
+</html>
